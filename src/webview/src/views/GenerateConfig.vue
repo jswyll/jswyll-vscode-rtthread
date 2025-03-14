@@ -665,7 +665,7 @@ async function handleWindowMessage(m: MessageEvent<ExtensionToWebviewDatas>) {
 
   switch (msg.command) {
     case 'requestInitialValues':
-      if (msg.params.cprojectBuildConfigs.length && !msg.params.settings.buildConfigName) {
+      if (msg.params.cprojectBuildConfigs?.length && msg.params.settings && !msg.params.settings?.buildConfigName) {
         msg.params.settings.buildConfigName = msg.params.cprojectBuildConfigs[0].name;
       }
       data.value = { ...data.value, ...msg.params };
@@ -918,7 +918,7 @@ onUnmounted(() => {
           <TFormItem :label="t('Debugger type')" name="settings.debuggerAdapter">
             <TSelect
               v-model="data.settings.debuggerAdapter"
-              :readonly="isJlinkServer"
+              :disabled="isJlinkServer"
               :options="debuggerAdapterOptions"
               :popup-props="{ overlayInnerStyle: getSelectPopupWidth }"
             >

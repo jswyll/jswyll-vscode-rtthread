@@ -11,17 +11,17 @@ defineOptions({
   inheritAttrs: false,
 });
 
-type MSelectInputProps = AutoCompleteProps & {
-  /**
-   * 是否总是显示所有选项，如果为ture则不管输入是否匹配选项都显示，默认为false
-   */
-  mShowAllOptions?: boolean;
-};
-
 /**
  * 组件属性
  */
-const props = defineProps<MSelectInputProps>();
+const props = defineProps<
+  AutoCompleteProps & {
+    /**
+     * 是否总是显示所有选项，如果为ture则不管输入是否匹配选项都显示，默认为false
+     */
+    mShowAllOptions?: boolean;
+  }
+>();
 
 /**
  * 绑定值

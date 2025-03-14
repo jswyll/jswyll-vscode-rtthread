@@ -249,7 +249,7 @@ export async function activate(context: vscode.ExtensionContext) {
   logger.info('################################################################################');
   logger.info(`# activate extension, version: ${thisVersion}`);
   logger.info('################################################################################');
-  if (thisVersion.isGreaterTo(lastVersion)) {
+  if (thisVersion.isGreaterThan(lastVersion)) {
     logger.info(`extension upgraded from version ${lastVersion}`);
     updateGlobalState('lastVersion', thisVersion.toString());
     if (thisVersion.isUpgradeMajor(lastVersion) || thisVersion.isUpgradeMinor(lastVersion)) {
