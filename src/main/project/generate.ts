@@ -1197,6 +1197,13 @@ async function handleWebviewMessage(wsFolder: vscode.Uri, msg: WebviewToExtensio
       });
 
       const compilerPaths = new Set<string>();
+      const platformType = getPlatformType();
+      if (platformType === 'osx') {
+        const fsPath = '/Applications/ARM/bin/arm-none-eabi-gcc';
+        if (await existsAsync(fsPath)) {
+          compilerPaths.add(fsPath);
+        }
+      }
       for (const p of compilerFileNames) {
         const fsPaths = await getAllFullPathsInEnvironmentPath(p);
         for (const fsPath of fsPaths) {
