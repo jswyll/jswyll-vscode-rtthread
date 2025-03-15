@@ -1511,12 +1511,19 @@ async function handleWebviewMessage(wsFolder: vscode.Uri, msg: WebviewToExtensio
           rtdefPath = join(wsFolder.fsPath, rtdefPath);
         }
         const fileContent = await readTextFile(vscode.Uri.file(rtdefPath));
-        const majorMatch = fileContent.match(/#define\s+RT_VERSION_MAJOR\s+(\d+)/);
-        const minorMatch = fileContent.match(/#define\s+RT_VERSION_MINOR\s+(\d+)/);
-        const patchMatch = fileContent.match(/#define\s+RT_VERSION_PATCH\s+(\d+)/);
+        let majorMatch = fileContent.match(/#define\s+RT_VERSION_MAJOR\s+(\d+)/);
+        let minorMatch = fileContent.match(/#define\s+RT_VERSION_MINOR\s+(\d+)/);
+        let patchMatch = fileContent.match(/#define\s+RT_VERSION_PATCH\s+(\d+)/);
         if (!majorMatch || !minorMatch || !patchMatch) {
-          throw new Error(`Failed to parse RT-Thread version from ${rtdefPath}`);
+          // 尝试匹配旧版本的版本号定义格式
+          majorMatch = fileContent.match(/#define\s+RT_VERSION\s+(\d+)/);
+          minorMatch = fileContent.match(/#define\s+RT_SUBVERSION\s+(\d+)/);
+          patchMatch = fileContent.match(/#define\s+RT_REVISION\s+(\d+)/);
         }
+        if (!majorMatch || !minorMatch || !patchMatch) {
+          throw new Error(vscode.l10n.t('Failed to parse RT-Thread version from {0}', [rtdefPath]));
+        }
+
         logger.info(`RT-Thread version: ${majorMatch[1]}.${minorMatch[1]}.${patchMatch[1]}`);
         return true;
       });
