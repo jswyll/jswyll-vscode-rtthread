@@ -15,6 +15,7 @@
   "Build and Download": "构建并下载",
   "Build and download the program": "构建并下载程序",
   "Terminal": "终端",
+  "Env is not initialized. Do you want to initialize the virtual environment?": "Env未初始化，现在初始化虚拟环境？",
   "Open ConEmu": "打开ConEmu",
   "The path \"{0}\" does not exists": "路径 \"{0}\" 不存在",
   "Not implemented": "未实现",

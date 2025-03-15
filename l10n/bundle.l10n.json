@@ -16,6 +16,7 @@
   "Build and download the program": "Build and download the program",
   "Terminal": "Terminal",
   "Open ConEmu": "Open ConEmu",
+  "Env is not initialized. Do you want to initialize the virtual environment?": "Env is not initialized. Do you want to initialize the virtual environment?",
   "The path \"{0}\" does not exists": "The path \"{0}\" does not exists",
   "Not implemented": "Not implemented",
   "It won't work until the next time you import it, so do you want to do it again?": "It won't work until the next time you import it, so do you want to do it again?",
