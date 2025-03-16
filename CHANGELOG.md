@@ -6,6 +6,8 @@
 
 - 优化 从`rtconfig_preinc.h`提取宏定义到`.vscode/c_cpp_properties.json`。
 
+- 调整 打开移动的RT-Thread Studio项目时，根据`rt-thread/src/subdir.mk`文件推测原项目的根路径。
+
 - 调整 默认不启用诊断RT-Thread中断函数。
 
 - 修复 初始打开多根工作区状态栏不显示选择工作区文件夹按钮的问题。
@@ -52,7 +54,7 @@
 
 - 优化 当扩展的主要版本或特性版本更新时，弹出更新日志。
 
-- 调整 生成配置时，默认的Env根路径（从`c:/env-windows`）改为`${userHome}/.env` **（破坏性变更，需要重新生成配置一次）**。
+- 调整 生成配置时，默认的Env根路径（从`c:/env-windows`）改为`${userHome}/.env`。
 
 - 修复 设置项“项目类型”的作用域应为工作区文件夹。
 
@@ -65,7 +67,7 @@
 - 新增 支持Env Windows（v1.x和v2.x）：
 
   - 支持菜单配置面板；
-
+从此村村村村村村村村
   - 支持scons方式编译；
 
   - 支持在终端执行scons、pkgs、menuconfig命令；

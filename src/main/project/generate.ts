@@ -152,8 +152,8 @@ async function parseProjcfgIni(wsFolder: vscode.Uri) {
     const matchOutputProjectPath = projcfgIniText.match(/^output_project_path=(.+)/im);
     const matchProjectName = projcfgIniText.match(/^project_name=(.+)/im);
     if (matchOutputProjectPath && matchProjectName) {
-      const outputProjectPath = matchOutputProjectPath[1].trim().replace(/\\:/g, ':');
-      const projectName = matchProjectName[1].trim();
+      const outputProjectPath = convertPathToUnixLike(matchOutputProjectPath[1].trim().replace(/\\:/g, ':'));
+      const projectName = convertPathToUnixLike(matchProjectName[1].trim());
       projcfgIni.projectRootDir = convertPathToUnixLike(join(outputProjectPath, projectName));
     }
     let match;
