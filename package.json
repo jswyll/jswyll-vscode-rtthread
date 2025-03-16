@@ -106,7 +106,7 @@
           "jswyll-vscode-rtthread.autoDiagnosticInterrupt.enable": {
             "markdownDescription": "%jswyll-vscode-rtthread.autoDiagnosticInterrupt.enable.description%",
             "type": "boolean",
-            "default": true,
+            "default": false,
             "scope": "window",
             "order": 0
           },
