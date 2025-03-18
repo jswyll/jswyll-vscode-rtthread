@@ -456,6 +456,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     onWorkspaceFolderChange((workspaceFolder) => {
       setFeature(workspaceFolder);
+      MenuConfig.Dispose();
       const terminals = vscode.window.terminals;
       terminals.forEach((terminal) => terminal.dispose());
     }),
@@ -486,7 +487,7 @@ export async function activate(context: vscode.ExtensionContext) {
     }),
   );
 
-  // 监听配置变化
+  // 监听vscode设置变化
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(async (e) => {
       if (e.affectsConfiguration(EXTENSION_ID)) {
