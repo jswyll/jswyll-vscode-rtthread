@@ -206,6 +206,12 @@
             "default": "",
             "scope": "resource"
           },
+          "jswyll-vscode-rtthread.generate.svdFile": {
+            "markdownDescription": "%jswyll-vscode-rtthread.svdFile.markdownDescription%",
+            "type": "string",
+            "default": "",
+            "scope": "resource"
+          },
           "jswyll-vscode-rtthread.generate.buildConfigName": {
             "markdownDescription": "%jswyll-vscode-rtthread.buildConfigName.markdownDescription%",
             "type": "string",
