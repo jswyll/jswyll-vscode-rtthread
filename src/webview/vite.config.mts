@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 4096,
     emptyOutDir: true,
-    outDir: '../../out/webview',
+    outDir: '../../dist/webview',
     rollupOptions: {
       output: {
         entryFileNames: '[name].js',
@@ -15,11 +15,12 @@ export default defineConfig({
         assetFileNames: '[name].[ext]',
       },
     },
+    sourcemap: true,
   },
+  plugins: [vue()],
   resolve: {
     alias: {
       '@webview': resolve(__dirname, 'src'),
     },
   },
-  plugins: [vue()],
 });

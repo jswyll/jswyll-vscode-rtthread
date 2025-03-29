@@ -735,7 +735,7 @@ onUnmounted(() => {
 
 <template>
   <div class="m-config-project">
-    <div v-if="data.workspaceFolderPicked" class="m-row--center m-workspace-folder">
+    <div v-if="data.workspaceFolderPicked" class="m-row--center m-workspace-folder" data-test="m-workspace-folder">
       {{ t('Current workspace folder') + ': ' }}
       <code>{{ data.workspaceFolderPicked }}</code>
     </div>

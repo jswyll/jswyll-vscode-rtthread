@@ -14,10 +14,14 @@ async function main() {
     sourcemap: true,
     sourcesContent: false,
     platform: 'node',
-    outfile: 'out/main/extension.js',
-    external: ['vscode', 'serialport'],
+    outfile: 'dist/main/extension.js',
+    external: ['vscode'],
     logLevel: 'silent',
     plugins: [esbuildProblemMatcherPlugin],
+    treeShaking: true,
+    define: {
+      'process.env.NODE_ENV': production ? '"production"' : '"development"',
+    },
   });
   if (watch) {
     await ctx.watch();
@@ -31,7 +35,7 @@ const esbuildProblemMatcherPlugin: import('esbuild').Plugin = {
   name: 'esbuild-problem-matcher',
   setup(build) {
     build.onStart(() => {
-      console.log('[watch] build started');
+      console.log('build started');
     });
     build.onEnd((result) => {
       result.errors.forEach(({ text, location }) => {
@@ -40,7 +44,7 @@ const esbuildProblemMatcherPlugin: import('esbuild').Plugin = {
           console.error(`    ${location.file}:${location.line}:${location.column}:`);
         }
       });
-      console.log('[watch] build finished');
+      console.log('build finished');
     });
   },
 };

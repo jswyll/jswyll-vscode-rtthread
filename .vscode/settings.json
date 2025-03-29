@@ -1,17 +1,54 @@
 {
-	"markdownlint.config": {
-		"MD025": false
-	},
-	"search.exclude": {
-		"out": true
-	},
-	"typescript.tsc.autoDetect": "off",
-	"[vue]": {
-		"editor.formatOnSave": true,
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[typescript]": {
-		"editor.formatOnSave": true,
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	}
+    "files.exclude": {
+        ".wdio-vscode-service/storage/extensions": true,
+        ".wdio-vscode-service/*/resources/app/extensions": true
+    },
+    "json.schemas": [
+        {
+            "fileMatch": [
+                "config.local.jsonc"
+            ],
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "wdio": {
+                        "description": "WebdriverIO测试的配置",
+                        "type": "object",
+                        "properties": {
+                            "specs": {
+                                "markdownDescription": "指定测试用例文件的数组，可以使用通配符，应为编译后的js文件（相对于wdio.conf.js的路径），例如`[\"e2e/extension.test.js\"]`",
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "default": [
+                                    "./**/*.js"
+                                ]
+                            },
+                            "workspaceFolder": {
+                                "markdownDescription": "指定打开的工作区文件夹，默认为之前打开的文件夹",
+                                "type": "string",
+                            }
+                        }
+                    }
+                },
+                "required": ["wdio"]
+            }
+        }
+    ],
+    "markdownlint.config": {
+        "MD025": false
+    },
+    "search.exclude": {
+        "out": true
+    },
+    "typescript.tsc.autoDetect": "off",
+    "[vue]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescript]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
 }

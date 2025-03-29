@@ -1,49 +1,49 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "watch",
-			"dependsOn": [
-				"npm: watch:tsc",
-				"npm: watch:esbuild"
-			],
-			"presentation": {
-				"reveal": "never"
-			},
-			"group": {
-				"kind": "build",
-				"isDefault": true
-			}
-		},
-		{
-			"type": "npm",
-			"script": "watch:esbuild",
-			"group": "build",
-			"problemMatcher": "$esbuild-watch",
-			"isBackground": true,
-			"label": "npm: watch:esbuild",
-			"presentation": {
-				"group": "watch",
-				"reveal": "never"
-			}
-		},
-		{
-			"type": "npm",
-			"script": "watch:tsc",
-			"group": "build",
-			"problemMatcher": "$tsc-watch",
-			"isBackground": true,
-			"label": "npm: watch:tsc",
-			"presentation": {
-				"group": "watch",
-				"reveal": "never"
-			}
-		},
-		{
-			"type": "npm",
-			"script": "build:temp",
-			"problemMatcher": "$tsc",
-			"label": "tsc: build - temp/tsconfig.json",
-		}
-	]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "dependsOn": [
+                "npm: watch:test",
+                "npm: watch:instrument",
+                "npm: watch:webview"
+            ],
+            "label": "watch:all",
+            "presentation": {
+                "reveal": "never"
+            },
+            "problemMatcher": []
+        },
+        {
+            "isBackground": true,
+            "label": "npm: watch:test",
+            "presentation": {
+                "reveal": "never"
+            },
+            "problemMatcher": "$tsc-watch",
+            "script": "watch:test",
+            "type": "npm"
+        },
+        {
+            "isBackground": true,
+            "label": "npm: watch:instrument",
+            "presentation": {
+                "focus": false,
+                "reveal": "silent"
+            },
+            "problemMatcher": [],
+            "script": "watch:instrument",
+            "type": "npm"
+        },
+        {
+            "isBackground": true,
+            "label": "npm: watch:webview",
+            "presentation": {
+                "focus": false,
+                "reveal": "silent"
+            },
+            "problemMatcher": [],
+            "script": "watch:webview",
+            "type": "npm"
+        }
+    ]
 }
