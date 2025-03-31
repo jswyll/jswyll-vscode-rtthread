@@ -1,8 +1,10 @@
 import type { Options } from '@wdio/types';
-import { resolve } from 'path';
+import { join, resolve } from 'path';
 import * as nyc from 'nyc';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { parse } from 'jsonc-parser';
+import { execSync } from 'child_process';
+import { MyLogger, MyLoggerLevel } from '../common/logger';
 
 /**
  * config.local.json文件的内容
@@ -25,6 +27,8 @@ interface MyLocalConfig {
   };
 }
 
+const logger = new MyLogger('wdio.conf', MyLoggerLevel.Info);
+
 /**
  * 读取config.local.json文件的内容
  */
@@ -43,6 +47,8 @@ if (/^[a-zA-Z]:[\\/]/.test(extensionPath)) {
 
 const grep = [];
 const isWebTest = Boolean(parseInt(process.env.VSCODE_WEB_TESTS || '', 10));
+const storagePath = resolve('.wdio-vscode-service/storage');
+const vscodeVersion = '1.98.2';
 const capabilities: WebdriverIO.Capabilities = {
   ...(isWebTest
     ? {
@@ -57,17 +63,15 @@ const capabilities: WebdriverIO.Capabilities = {
       }),
   'wdio:vscodeOptions': {
     extensionPath,
-    version: 'insiders',
+    version: vscodeVersion,
     userSettings: {
-      'coverage.lcov': { enabled: true },
       'extensions.autoCheckUpdates': false,
     },
     workspacePath: localConfig.wdio.workspaceFolder || undefined,
-    storagePath: resolve('.wdio-vscode-service/storage'),
+    storagePath,
     vscodeArgs: {
       disableExtensions: false,
       enableProposedApi: true,
-      enableCoverage: true,
     },
   },
 };
@@ -110,6 +114,36 @@ export const config: Options.Testrunner = {
   specFileRetries: 1,
   specs: localConfig.wdio.specs || ['./**/*.test.js'],
   waitforTimeout: 600000,
+
+  beforeSession: async function () {
+    // 安装依赖的扩展
+    const packageJSON = JSON.parse(readFileSync(resolve(extensionPath, 'package.json'), 'utf-8'));
+    let extJSON: Array<{
+      identifier: {
+        id: string;
+      };
+    }> = [];
+    const extJsonPath = join(storagePath, 'extensions/extensions.json');
+    if (existsSync(extJsonPath)) {
+      extJSON = JSON.parse(readFileSync(extJsonPath, 'utf-8'));
+    }
+    logger.debug('extJSON:', extJSON);
+    for (const extId of packageJSON.extensionDependencies) {
+      if (!extJSON.some((ext) => ext.identifier.id === extId)) {
+        logger.info(`install ${extId}...`);
+        const vscodeCmdPath = resolve(
+          `.wdio-vscode-service/vscode-${process.platform}-${process.arch}-archive-${vscodeVersion}/bin/code`,
+        );
+
+        execSync(
+          `${vscodeCmdPath} --force --install-extension ${extId} --extensions-dir=${join(storagePath, 'extensions')} --user-data-dir=${join(storagePath, 'settings')}`,
+          {
+            stdio: 'inherit',
+          },
+        );
+      }
+    }
+  },
 
   afterSession: async function () {
     const coverageWriter = new nyc({

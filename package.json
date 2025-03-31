@@ -399,7 +399,7 @@
     "coverage:report": "nyc report --temp-dir ./coverage/combined/.nyc_output --report-dir ./coverage/combined/coverage --reporter=lcov --reporter=text-summary",
     "report:generate": "allure generate --report-language zh .wdio-vscode-service/allure-results --clean",
     "report:open": "allure open ",
-    "test-report": "npm run test:clean && npm run test && npm run coverage:merge && npm run coverage:report:main && npm run report:generate && npm run coverage:report",
+    "test-report": "npm run test:clean && npm run test && npm run coverage:merge && npm run coverage:report:main && npm run coverage:report && npm run report:generate",
     "vscode:prepublish": "npm run check && npm run build",
     "package": "vsce package -o jswyll-vscode-rtthread.vsix",
     "install-extension": "code --install-extension jswyll-vscode-rtthread.vsix",

@@ -1,5 +1,5 @@
-import { EXTENSION_ID } from '../../../common/constants';
-import { formatTime } from '../../../common/utils';
+import { EXTENSION_ID } from './constants';
+import { formatTime } from './utils';
 
 /**
  * 默认的console对象
@@ -51,26 +51,16 @@ export enum MyLoggerLevel {
  */
 export class MyLogger {
   /**
-   * 日志标签
-   */
-  protected readonly tag: string;
-  /**
-   * 日志打印等级
-   */
-  protected level: MyLoggerLevel;
-
-  /**
    * 实例化MyLogger类
    * @param tag 日志标签
    * @param level 日志打印等级。如果不提供此参数，则开发环境默认为Debug，生产环境默认为Info
    */
-  constructor(tag: string, level?: MyLoggerLevel) {
+  constructor(
+    protected readonly tag: string,
+    protected level: MyLoggerLevel,
+  ) {
     this.tag = `${EXTENSION_ID} - ${tag}`;
-    if (level) {
-      this.level = level;
-    } else {
-      this.level = import.meta.env.DEV ? MyLoggerLevel.Debug : MyLoggerLevel.Info;
-    }
+    this.level = level;
   }
 
   /**
@@ -91,7 +81,7 @@ export class MyLogger {
       return;
     }
 
-    const applyArgs = [`${formatTime('HH:mm:ss')} [${this.tag}]`, ...args];
+    const applyArgs = [`${this.getFormatTime()} [${this.tag}]`, ...args];
     if (level === MyLoggerLevel.Error) {
       consoleLogger.error.apply(this, applyArgs);
     }
