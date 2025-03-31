@@ -2,18 +2,23 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "dependsOn": [
-                "npm: watch:test",
-                "npm: watch:instrument",
-                "npm: watch:webview"
-            ],
-            "label": "watch:all",
+            "isBackground": true,
+            "label": "npm: build:clean",
             "presentation": {
                 "reveal": "never"
             },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "script": "build:clean",
+            "type": "npm"
         },
         {
+            "dependsOn": [
+                "npm: build:clean"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "isBackground": true,
             "label": "npm: watch:test",
             "presentation": {
@@ -24,6 +29,21 @@
             "type": "npm"
         },
         {
+            "dependsOn": [
+                "npm: watch:instrument",
+                "npm: watch:webview"
+            ],
+            "detail": "启动所有测试任务并监听源码变化",
+            "label": "watch:all",
+            "presentation": {
+                "reveal": "never"
+            },
+            "problemMatcher": []
+        },
+        {
+            "dependsOn": [
+                "npm: watch:test",
+            ],
             "isBackground": true,
             "label": "npm: watch:instrument",
             "presentation": {

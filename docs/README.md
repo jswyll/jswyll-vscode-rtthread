@@ -141,18 +141,22 @@ jswyll-vscode-rtthread/
 
 ### 测试步骤
 
-1. 在主目录创建config.local.jsonc文件，根据vscode悬浮提示填写配置，例如
+首次测试：创建一个仅用于测试的RT-Thread项目，使用RT-Thread Studio构建过一次，删除.gitignore文件中的`Debug`行然后提交到git。
 
-    ```json
-    {
-        "wdio": {
-            "specs": [
-                "**/*.test.js"
-            ],
-            "workspaceFolder": "D:/RT-ThreadStudio/workspace/stm32f407-atk-explorer-v4.1.1"
-        }
-    }
+0. 运行vscode任务`watch:all`
+
+1. 在此扩展源码主目录的.env.local文件填写配置，例如：
+
+    ```sh
+    # 指定要测试的文件
+    MY_WDIO_SPEC="./**/*.test.js"
+    # RT-Thread项目的根目录
+    MY_RTTHREAD_PROJECT_ROOT=D:/RT-ThreadStudio/workspace/stm32f407-atk-explorer-v4.1.1
     ```
+
+    > **注意**
+    >
+    > 指定的`MY_RTTHREAD_PROJECT_ROOT`目录会被执行`git reset --hard HEAD && git clean -fdx`，请确保该目录是用来测试的且无需要提交的改动。
 
 2. 执行命令`npm run test-report`（可能配置代理来下载chromedriver）
 

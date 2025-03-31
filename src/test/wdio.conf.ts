@@ -2,53 +2,37 @@ import type { Options } from '@wdio/types';
 import { join, resolve } from 'path';
 import * as nyc from 'nyc';
 import { existsSync, readFileSync } from 'fs';
-import { parse } from 'jsonc-parser';
 import { execSync } from 'child_process';
 import { MyLogger, MyLoggerLevel } from '../common/logger';
+import * as dotenv from 'dotenv';
 
 /**
- * config.local.json文件的内容
+ * 需要用到的环境变量
  */
-interface MyLocalConfig {
+interface MyEnv extends NodeJS.ProcessEnv {
   /**
-   * WebdriverIO测试的配置
+   * 指定测试用例文件的数组，可以使用通配符，应为编译后的js文件（相对于wdio.conf.js的路径），
+   * 例如`e2e/extension.test.js`。不填表示所有测试用例。
    */
-  wdio: {
-    /**
-     * 指定测试用例文件的数组，可以使用通配符，应为编译后的js文件（相对于wdio.conf.js的路径），
-     * 例如`[\"e2e/extension.test.js\"]`
-     */
-    specs?: string[];
+  MY_WDIO_SPEC?: string;
 
-    /**
-     * 指定打开的工作区文件夹，默认为之前打开的文件夹
-     */
-    workspaceFolder?: string;
-  };
+  /**
+   * 工作区文件夹
+   */
+  MY_RTTHREAD_PROJECT_ROOT?: string;
 }
 
 const logger = new MyLogger('wdio.conf', MyLoggerLevel.Info);
-
-/**
- * 读取config.local.json文件的内容
- */
-let localConfig: MyLocalConfig = {
-  wdio: {},
-};
-
-try {
-  localConfig = parse(readFileSync(resolve('config.local.jsonc'), 'utf-8'));
-} catch {}
-
-let extensionPath = resolve('.');
-if (/^[a-zA-Z]:[\\/]/.test(extensionPath)) {
-  extensionPath = extensionPath[0].toUpperCase() + extensionPath.slice(1);
+const dotenvConfigOutput = dotenv.config({ path: resolve('.env.local') });
+if (dotenvConfigOutput.error) {
+  throw dotenvConfigOutput.error;
 }
-
+const menv = process.env as MyEnv;
+const extensionPath = resolve('.');
 const grep = [];
 const isWebTest = Boolean(parseInt(process.env.VSCODE_WEB_TESTS || '', 10));
 const storagePath = resolve('.wdio-vscode-service/storage');
-const vscodeVersion = '1.98.2';
+const vscodeVersion = '1.95.3';
 const capabilities: WebdriverIO.Capabilities = {
   ...(isWebTest
     ? {
@@ -67,8 +51,9 @@ const capabilities: WebdriverIO.Capabilities = {
     userSettings: {
       'extensions.autoCheckUpdates': false,
     },
-    workspacePath: localConfig.wdio.workspaceFolder || undefined,
+    workspacePath: menv.MY_RTTHREAD_PROJECT_ROOT ?? undefined,
     storagePath,
+    verboseLogging: false,
     vscodeArgs: {
       disableExtensions: false,
       enableProposedApi: true,
@@ -95,6 +80,7 @@ export const config: Options.Testrunner = {
   maxInstances: 1,
   mochaOpts: {
     ui: 'bdd',
+    bail: true,
     timeout: 600000,
     grep: grep.length > 0 ? grep.join('|') : undefined,
     invert: true,
@@ -111,8 +97,8 @@ export const config: Options.Testrunner = {
     ],
   ],
   services: ['vscode'],
-  specFileRetries: 1,
-  specs: localConfig.wdio.specs || ['./**/*.test.js'],
+  specFileRetries: process.env.CI ? 1 : 0,
+  specs: menv.MY_WDIO_SPEC ? [menv.MY_WDIO_SPEC] : ['./**/*.test.js'],
   waitforTimeout: 600000,
 
   beforeSession: async function () {
@@ -134,7 +120,6 @@ export const config: Options.Testrunner = {
         const vscodeCmdPath = resolve(
           `.wdio-vscode-service/vscode-${process.platform}-${process.arch}-archive-${vscodeVersion}/bin/code`,
         );
-
         execSync(
           `${vscodeCmdPath} --force --install-extension ${extId} --extensions-dir=${join(storagePath, 'extensions')} --user-data-dir=${join(storagePath, 'settings')}`,
           {
@@ -146,13 +131,17 @@ export const config: Options.Testrunner = {
   },
 
   afterSession: async function () {
+    let nycCwd = extensionPath;
+    if (/^[a-zA-Z]:[\\/]/.test(nycCwd)) {
+      nycCwd = nycCwd[0].toUpperCase() + nycCwd.slice(1);
+    }
     const coverageWriter = new nyc({
       all: true,
-      cwd: extensionPath,
+      cwd: nycCwd,
       exclude: ['**/test/**'],
       reporter: ['lcov', 'text-summary'],
-      reportDir: resolve(extensionPath, 'coverage/test/coverage'),
-      tempDirectory: resolve(extensionPath, 'coverage/test/.nyc_output'),
+      reportDir: resolve(nycCwd, 'coverage/test/coverage'),
+      tempDirectory: resolve(nycCwd, 'coverage/test/.nyc_output'),
     });
     coverageWriter.writeCoverageFile();
     await coverageWriter.report();
