@@ -2,11 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "isBackground": true,
             "label": "npm: build:clean",
-            "presentation": {
-                "reveal": "never"
-            },
             "problemMatcher": [],
             "script": "build:clean",
             "type": "npm"
@@ -21,49 +17,27 @@
             },
             "isBackground": true,
             "label": "npm: watch:test",
-            "presentation": {
-                "reveal": "never"
-            },
             "problemMatcher": "$tsc-watch",
             "script": "watch:test",
             "type": "npm"
         },
         {
             "dependsOn": [
-                "npm: watch:instrument",
+                "npm: watch:test"
+            ],
+            "isBackground": true,
+            "label": "npm: watch:webview",
+            "problemMatcher": [],
+            "script": "watch:webview",
+            "type": "npm"
+        },
+        {
+            "dependsOn": [
                 "npm: watch:webview"
             ],
             "detail": "启动所有测试任务并监听源码变化",
             "label": "watch:all",
-            "presentation": {
-                "reveal": "never"
-            },
             "problemMatcher": []
-        },
-        {
-            "dependsOn": [
-                "npm: watch:test",
-            ],
-            "isBackground": true,
-            "label": "npm: watch:instrument",
-            "presentation": {
-                "focus": false,
-                "reveal": "silent"
-            },
-            "problemMatcher": [],
-            "script": "watch:instrument",
-            "type": "npm"
-        },
-        {
-            "isBackground": true,
-            "label": "npm: watch:webview",
-            "presentation": {
-                "focus": false,
-                "reveal": "silent"
-            },
-            "problemMatcher": [],
-            "script": "watch:webview",
-            "type": "npm"
         }
     ]
 }

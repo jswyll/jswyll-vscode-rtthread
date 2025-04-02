@@ -10,7 +10,7 @@
                 "--extensionDevelopmentPath=${workspaceFolder}"
             ],
             "outFiles": [
-                "${workspaceFolder}/dist/**/*.js"
+                "${workspaceFolder}/out/**/*.js"
             ],
             "preLaunchTask": "${defaultBuildTask}"
         },
@@ -20,10 +20,9 @@
             "type": "node",
             "request": "launch",
             "args": [
-                "dist/test/wdio.conf.js"
+                "out/test/wdio.conf.js"
             ],
             "cwd": "${workspaceFolder}",
-            "envFile": "${workspaceFolder}/.env.local",
             "autoAttachChildProcesses": true,
             "program": "${workspaceRoot}/node_modules/@wdio/cli/bin/wdio.js",
             "console": "integratedTerminal",

@@ -1,7 +1,7 @@
 **/*
-!dist/main/extension.js
-!dist/webview/index.css
-!dist/webview/index.js
+!out/main/extension.js
+!out/webview/index.css
+!out/webview/index.js
 !l10n/
 !CHANGELOG.md
 !README.md

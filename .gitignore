@@ -3,7 +3,6 @@
 .wdio-vscode-service/
 allure-report/
 coverage/
-dist/
 node_modules/
 out/
 temp/

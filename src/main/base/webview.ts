@@ -35,16 +35,14 @@ export class WebviewPanel {
     this.panel = vscode.window.createWebviewPanel(viewType, title, vscode.ViewColumn.One, {
       enableScripts: true,
       retainContextWhenHidden: true,
-      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'dist/webview')],
+      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'out/webview')],
     });
     context.subscriptions.push(this.panel);
     this.panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'icon.png');
     const scriptPath = this.panel.webview.asWebviewUri(
-      vscode.Uri.joinPath(context.extensionUri, 'dist/webview/index.js'),
+      vscode.Uri.joinPath(context.extensionUri, 'out/webview/index.js'),
     );
-    const cssPath = this.panel.webview.asWebviewUri(
-      vscode.Uri.joinPath(context.extensionUri, 'dist/webview/index.css'),
-    );
+    const cssPath = this.panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'out/webview/index.css'));
     const nonce = getNonce(32);
     const html = `<!DOCTYPE html>
   <html data-platform="${platform()}" lang="${vscode.env.language}" path="${path}" theme-mode="${themeMode}">

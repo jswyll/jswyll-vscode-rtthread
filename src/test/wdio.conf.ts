@@ -5,11 +5,17 @@ import { existsSync, readFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { MyLogger, MyLoggerLevel } from '../common/logger';
 import * as dotenv from 'dotenv';
+import { WebDriverLogTypes } from '@wdio/types/build/Options';
 
 /**
  * 需要用到的环境变量
  */
 interface MyEnv extends NodeJS.ProcessEnv {
+  /**
+   * 可使用GCC构建的RT-Thread项目的根目录，应填写仅用于本扩展测试的
+   */
+  MY_RTTHREAD_PROJECT_ROOT: string;
+
   /**
    * 指定测试用例文件的数组，可以使用通配符，应为编译后的js文件（相对于wdio.conf.js的路径），
    * 例如`e2e/extension.test.js`。不填表示所有测试用例。
@@ -17,9 +23,9 @@ interface MyEnv extends NodeJS.ProcessEnv {
   MY_WDIO_SPEC?: string;
 
   /**
-   * 工作区文件夹
+   * 测试日志等级
    */
-  MY_RTTHREAD_PROJECT_ROOT?: string;
+  MY_WDIO_LOG_LEVEL?: WebDriverLogTypes;
 }
 
 const logger = new MyLogger('wdio.conf', MyLoggerLevel.Info);
@@ -76,7 +82,7 @@ export const config: Options.Testrunner = {
   connectionRetryTimeout: 120000,
   exclude: [],
   framework: 'mocha',
-  logLevel: 'info',
+  logLevel: menv.MY_WDIO_LOG_LEVEL || 'info',
   maxInstances: 1,
   mochaOpts: {
     ui: 'bdd',

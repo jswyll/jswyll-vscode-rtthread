@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 4096,
     emptyOutDir: true,
-    outDir: '../../dist/webview',
+    outDir: '../../out/webview',
     rollupOptions: {
       output: {
         entryFileNames: '[name].js',

@@ -11,7 +11,7 @@ export default [
 
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**'],
+    ignores: ['**/*.js', '**/coverage/**'],
   },
 
   ...pluginVue.configs['flat/recommended'],
