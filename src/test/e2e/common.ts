@@ -1,11 +1,8 @@
 import { spawnSync } from 'child_process';
 import { convertPathToUnixLike } from '../../common/platform';
-import * as assert from 'assert';
 import { EXTENSION_ID } from '../../common/constants';
 import { resolve } from 'path';
-
-const MY_RTTHREAD_PROJECT_ROOT = process.env.MY_RTTHREAD_PROJECT_ROOT;
-assert(MY_RTTHREAD_PROJECT_ROOT, '应提供MY_RTTHREAD_PROJECT_ROOT环境变量');
+import { menv } from '../wdio-conf';
 
 /**
  * 本扩展的源码根目录。
@@ -15,7 +12,7 @@ export const extensionDevelopmentRoot = resolve('.');
 /**
  * RT-Thread项目的根目录（已转为unix风格）。
  */
-export const rtthreadProjectRoot = convertPathToUnixLike(MY_RTTHREAD_PROJECT_ROOT);
+export const rtthreadProjectRoot = convertPathToUnixLike(menv.MY_RTTHREAD_PROJECT_ROOT);
 
 /**
  * 清除RT-Thread项目的所有改动并移除未跟踪的文件。

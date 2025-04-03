@@ -6,6 +6,7 @@ import { execSync } from 'child_process';
 import { MyLogger, MyLoggerLevel } from '../common/logger';
 import * as dotenv from 'dotenv';
 import { WebDriverLogTypes } from '@wdio/types/build/Options';
+import * as assert from 'assert';
 
 /**
  * 需要用到的环境变量
@@ -33,7 +34,9 @@ const dotenvConfigOutput = dotenv.config({ path: resolve('.env.local') });
 if (dotenvConfigOutput.error) {
   throw dotenvConfigOutput.error;
 }
-const menv = process.env as MyEnv;
+export const menv = process.env as MyEnv;
+assert(menv.MY_RTTHREAD_PROJECT_ROOT, '应提供MY_RTTHREAD_PROJECT_ROOT环境变量');
+menv.MY_RTTHREAD_PROJECT_ROOT = resolve(menv.MY_RTTHREAD_PROJECT_ROOT);
 const extensionPath = resolve('.');
 const grep = [];
 const isWebTest = Boolean(parseInt(process.env.VSCODE_WEB_TESTS || '', 10));
