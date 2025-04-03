@@ -2,12 +2,6 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "npm: build:clean",
-            "problemMatcher": [],
-            "script": "build:clean",
-            "type": "npm"
-        },
-        {
             "dependsOn": [
                 "npm: build:clean"
             ],
@@ -22,9 +16,17 @@
             "type": "npm"
         },
         {
+            "label": "npm: build:clean",
+            "problemMatcher": [],
+            "script": "build:clean",
+            "type": "npm"
+        },
+        {
             "dependsOn": [
+                "npm: build:clean",
                 "npm: watch:test"
             ],
+            "dependsOrder": "sequence",
             "isBackground": true,
             "label": "npm: watch:webview",
             "problemMatcher": [],
