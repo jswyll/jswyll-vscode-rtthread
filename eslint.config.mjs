@@ -6,7 +6,7 @@ import jswyllPlugin from './src/dev/must-use-await-for-function.js';
 export default [
   {
     name: 'app/files-to-lint',
-    files: ['**/*.{ts,mts,tsx,vue}'],
+    files: ['./**/*.{ts,mts,tsx,vue}'],
   },
 
   {

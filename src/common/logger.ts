@@ -53,7 +53,7 @@ export class MyLogger {
   /**
    * 实例化MyLogger类
    * @param tag 日志标签
-   * @param level 日志打印等级。如果不提供此参数，则开发环境默认为Debug，生产环境默认为Info
+   * @param level 日志打印等级
    */
   constructor(
     protected readonly tag: string,
@@ -65,14 +65,14 @@ export class MyLogger {
 
   /**
    * 获取格式化时间
-   * @returns 格式化时间, 形如`2020-01-01 00:00:00`
+   * @returns 格式化时间, 形如`00:00:00`
    */
   protected getFormatTime() {
     return formatTime('HH:mm:ss');
   }
 
   /**
-   * 根据指定等级决定是否输出日志或执行指定的动作
+   * 根据指定等级决定是否输出日志
    * @param level 日志打印等级
    * @param args 可变参数
    */
@@ -84,15 +84,12 @@ export class MyLogger {
     const applyArgs = [`${this.getFormatTime()} [${this.tag}]`, ...args];
     if (level === MyLoggerLevel.Error) {
       consoleLogger.error.apply(this, applyArgs);
-    }
-    if (level === MyLoggerLevel.Warning) {
+    } else if (level === MyLoggerLevel.Warning) {
       consoleLogger.warn.apply(this, applyArgs);
-    } else if (level === MyLoggerLevel.Info) {
-      consoleLogger.info.apply(this, applyArgs);
-    } else if (level === MyLoggerLevel.Verbose) {
+    } else if (level === MyLoggerLevel.Verbose || level === MyLoggerLevel.Debug) {
       consoleLogger.debug.apply(this, applyArgs);
     } else {
-      consoleLogger.log.apply(this, applyArgs);
+      consoleLogger.info.apply(this, applyArgs);
     }
   }
 

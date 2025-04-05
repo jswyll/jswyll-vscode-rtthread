@@ -433,6 +433,7 @@
     "eslint": "^9.14.0",
     "eslint-plugin-vue": "^9.30.0",
     "glob": "^11.0.0",
+    "jest-mock": "^29.7.0",
     "jsdom": "^26.0.0",
     "jsonc-parser": "^3.3.1",
     "lodash": "^4.17.21",

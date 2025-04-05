@@ -1,5 +1,5 @@
 import { spawnSync } from 'child_process';
-import { convertPathToUnixLike } from '../../common/platform';
+import { toUnixPath } from '../../common/platform';
 import { EXTENSION_ID } from '../../common/constants';
 import { resolve } from 'path';
 import { menv } from '../wdio-conf';
@@ -12,7 +12,7 @@ export const extensionDevelopmentRoot = resolve('.');
 /**
  * RT-Thread项目的根目录（已转为unix风格）。
  */
-export const rtthreadProjectRoot = convertPathToUnixLike(menv.MY_RTTHREAD_PROJECT_ROOT);
+export const rtthreadProjectRoot = toUnixPath(menv.MY_RTTHREAD_PROJECT_ROOT);
 
 /**
  * 清除RT-Thread项目的所有改动并移除未跟踪的文件。
@@ -37,7 +37,7 @@ export async function vscodeOpenFolder(dir: string) {
       const root = await browser.executeWorkbench<string | undefined>((vscode) =>
         vscode.workspace.workspaceFolders ? vscode.workspace.workspaceFolders[0].uri.fsPath : undefined,
       );
-      return root && convertPathToUnixLike(root) === convertPathToUnixLike(dir);
+      return root && toUnixPath(root) === toUnixPath(dir);
     },
     { timeout: 10000 },
   );

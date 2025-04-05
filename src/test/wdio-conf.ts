@@ -89,7 +89,7 @@ export const config: Options.Testrunner = {
   maxInstances: 1,
   mochaOpts: {
     ui: 'bdd',
-    bail: true,
+    bail: !!process.env.CI,
     timeout: 600000,
     grep: grep.length > 0 ? grep.join('|') : undefined,
     invert: true,

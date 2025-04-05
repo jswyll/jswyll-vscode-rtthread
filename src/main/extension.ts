@@ -257,12 +257,12 @@ function getCoverage() {
  */
 export async function activate(context: vscode.ExtensionContext) {
   setExtensionContext(context);
-  const lastVersion = new AppVersion(getGlobalState('lastVersion', undefined) || '');
+  const lastVersion = new AppVersion(getGlobalState('lastVersion', '') || '');
   const thisVersion = new AppVersion(context.extension.packageJSON.version);
   logger.info('################################################################################');
   logger.info(`# activate extension, version: ${thisVersion}`);
   logger.info('################################################################################');
-  if (thisVersion.isGreaterThan(lastVersion)) {
+  if (thisVersion.gt(lastVersion)) {
     logger.info(`extension upgraded from version ${lastVersion}`);
     updateGlobalState('lastVersion', thisVersion.toString());
     if (thisVersion.isUpgradeMajor(lastVersion) || thisVersion.isUpgradeMinor(lastVersion)) {
