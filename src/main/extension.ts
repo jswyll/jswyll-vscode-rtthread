@@ -446,9 +446,9 @@ export async function activate(context: vscode.ExtensionContext) {
     let extensionSpecifiedBuildTask;
     const projectType = getConfig(workspaceFolder.uri, 'generate.projectType', 'RT-Thread Studio');
     try {
+      extensionSpecifiedBuildTask = await findTaskInTasksJson(workspaceFolder, TASKS.BUILD.label);
       if (projectType === 'RT-Thread Studio') {
         MakefileProcessor.SetHasBuildConfig(false);
-        extensionSpecifiedBuildTask = await findTaskInTasksJson(workspaceFolder, TASKS.BUILD.label);
         if (extensionSpecifiedBuildTask) {
           const buildConfig = await parseSelectedBuildConfigs(workspaceFolder.uri);
           if (buildConfig) {

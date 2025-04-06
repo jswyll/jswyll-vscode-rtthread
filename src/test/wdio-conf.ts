@@ -41,7 +41,7 @@ const extensionPath = resolve('.');
 const grep = [];
 const isWebTest = Boolean(parseInt(process.env.VSCODE_WEB_TESTS || '', 10));
 const storagePath = resolve('.wdio-vscode-service/storage');
-const vscodeVersion = '1.95.3';
+const vscodeVersion = '1.99.0';
 const capabilities: WebdriverIO.Capabilities = {
   ...(isWebTest
     ? {
