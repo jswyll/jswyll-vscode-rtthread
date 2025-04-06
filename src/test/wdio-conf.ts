@@ -2,8 +2,10 @@ import type { Options } from '@wdio/types';
 import { resolve } from 'path';
 import { WebDriverLogTypes } from '@wdio/types/build/Options';
 import { assertParam } from '../common/assert';
+import { fileURLToPath } from 'url';
 import * as nyc from 'nyc';
 import * as dotenv from 'dotenv';
+import { readFileSync } from 'fs';
 
 /**
  * 需要用到的环境变量
@@ -105,6 +107,18 @@ export const config: Options.Testrunner = {
   specFileRetries: process.env.CI ? 1 : 0,
   specs: menv.MY_WDIO_SPEC ? [menv.MY_WDIO_SPEC] : ['./**/*.test.js'],
   waitforTimeout: 600000,
+
+  beforeSession(_config, capabilities: WebdriverIO.Capabilities, specs) {
+    const [testFile] = specs;
+    const testFilePath = fileURLToPath(new URL(testFile));
+    const fileContent = readFileSync(testFilePath, 'utf8');
+    const match = fileContent.match(/^const MY_WDIO_WORKSPACE_FOLDER = '([^']+)';/m);
+    if (match) {
+      capabilities['wdio:vscodeOptions']!.workspacePath = resolve(match[1]);
+    } else {
+      capabilities['wdio:vscodeOptions']!.workspacePath = menv.MY_RTTHREAD_PROJECT_ROOT;
+    }
+  },
 
   afterSession: async function () {
     let nycCwd = extensionPath;
