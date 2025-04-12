@@ -2,10 +2,13 @@ import { readFileSync } from 'fs';
 import { AppVersion } from '../common/version';
 import { MyLogger, MyLoggerLevel } from '../common/logger';
 import { execSync } from 'child_process';
+import { resolve } from 'path';
+import { config as dotenvConfig } from 'dotenv';
 
 const logger = new MyLogger('dev/release', MyLoggerLevel.Info);
 
 if (require.main === module) {
+  dotenvConfig({ path: resolve('.env.local') });
   const packageJson = readFileSync('package.json', 'utf-8');
   const v = new AppVersion(JSON.parse(packageJson).version);
   const args = process.argv.slice(2);
