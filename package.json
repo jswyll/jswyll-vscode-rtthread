@@ -188,6 +188,12 @@
             "default": "SWD",
             "scope": "resource"
           },
+          "jswyll-vscode-rtthread.generate.stlinkExtload": {
+            "markdownDescription": "%jswyll-vscode-rtthread.stlinkExtload.markdownDescription%",
+            "type": "string",
+            "default": "",
+            "scope": "resource"
+          },
           "jswyll-vscode-rtthread.generate.chipName": {
             "markdownDescription": "%jswyll-vscode-rtthread.chipName.markdownDescription%",
             "type": "string",
