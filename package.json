@@ -84,6 +84,10 @@
         "title": "%jswyll-vscode-rtthread.command.diagnosticInterrupt%"
       },
       {
+        "command": "jswyll-vscode-rtthread.command.toggleShowVerboseLog",
+        "title": "%jswyll-vscode-rtthread.command.toggleShowVerboseLog%"
+      },
+      {
         "command": "jswyll-vscode-rtthread.command.developmentTest",
         "title": "%jswyll-vscode-rtthread.command.developmentTest%"
       }
