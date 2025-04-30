@@ -403,7 +403,7 @@
     "watch:test": "tsc-watch -p ./src/test --onSuccess \"npm run coverage:instrument\"",
     "watch:webview": "vite build src/webview --mode vscode-development-watch --watch",
     "check:eslint": "eslint src",
-    "check:translation": "npx @vscode/l10n-dev export -o ./l10n ./src/main && tsx src/dev/checkTranslation.ts",
+    "check:translation": "npx @vscode/l10n-dev export -o ./l10n ./src/main && tsx src/dev/check-translation.ts",
     "check:type:main": "tsc --noEmit -p src/test/tsconfig.json",
     "check:type:webview": "vue-tsc --noEmit -p src/webview/tsconfig.app.json",
     "check": "npm run check:eslint && npm run check:translation && npm run check:type:main && npm run check:type:webview",
