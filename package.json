@@ -101,6 +101,12 @@
             "type": "boolean",
             "default": true,
             "scope": "resource"
+          },
+          "jswyll-vscode-rtthread.makefileProcessor.promptCleanWhenBuildByStudio": {
+            "markdownDescription": "%jswyll-vscode-rtthread.makefileProcessor.promptCleanWhenBuildByStudio.markdownDescription%",
+            "type": "boolean",
+            "default": true,
+            "scope": "resource"
           }
         }
       },
