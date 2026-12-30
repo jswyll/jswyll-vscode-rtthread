@@ -185,6 +185,27 @@ const formRules = computed<FormRules>(() => {
         validator: validateEnvPath,
       },
     ],
+    rttDir: [
+      {
+        required: data.value.settings.projectType === 'Env',
+        message: t('"{0}" is required', [t('RTT Root Path')]),
+        type: 'error',
+      },
+      {
+        validator: async (value: string) => {
+          if (!value) {
+            return true;
+          }
+          const { validateResult } = await requestExtension({
+            command: 'validateRttDir',
+            params: {
+              path: value,
+            },
+          });
+          return validateResult;
+        },
+      },
+    ],
     buildConfigName: [
       {
         required: data.value.settings.projectType === 'RT-Thread Studio',
@@ -525,6 +546,32 @@ async function onSelectEnvPath() {
 }
 
 /**
+ * 选择RTT根目录
+ */
+async function onSelectRttDir() {
+  const { folderPath } = await requestExtension({
+    command: 'selectFolder',
+    params: {},
+  });
+  data.value.settings.rttDir = toUnixPath(folderPath);
+}
+
+/**
+ * 自动查找RT-Thread源码根目录，检测到时填入表单
+ */
+async function detectRttDir() {
+  const { rttDir } = await requestExtension({
+    command: 'detectRttDir',
+    params: {
+      path: data.value.settings.rttDir,
+    },
+  });
+  if (rttDir) {
+    data.value.settings.rttDir = rttDir;
+  }
+}
+
+/**
  * 处理点击生成按钮
  */
 async function onFormSubmit() {
@@ -653,6 +700,11 @@ onMounted(async () => {
           await validateEnvPath(data.value.settings.envPath);
         }
       } catch {}
+      if (data.value.settings.projectType === 'Env') {
+        try {
+          await detectRttDir();
+        } catch {}
+      }
     },
   );
   requestExtension({ command: 'requestInitialValues', params: {} });
@@ -747,6 +799,24 @@ onUnmounted(() => {
               :markdown-text="
                 t('The root directory of the Env tool, the first level of which should contain the `tools` folder.')
               "
+            ></MMarkdown>
+          </template>
+        </TFormItem>
+
+        <div class="mt2"></div>
+        <TFormItem :label="t('RTT Root Path')" name="settings.rttDir">
+          <TInput
+            v-model="data.settings.rttDir"
+            clearable
+            :placeholder="t('Input or select a folder')"
+            @blur="data.settings.rttDir = toUnixPath($event as string)"
+          >
+          </TInput>
+          <FolderOpenIcon class="m-folderopen-icon" @click="onSelectRttDir" />
+          <template #help>
+            <MMarkdown
+              inline
+              :markdown-text="t('The root directory of the RT-Thread source code (RTT_DIR).')"
             ></MMarkdown>
           </template>
         </TFormItem>

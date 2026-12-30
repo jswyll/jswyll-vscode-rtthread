@@ -39,6 +39,7 @@
   "\"make\" is not in the environment variable; the \"Make Tool Path\" should be filled in.": "\"make\" is not in the environment variable; the \"Make Tool Path\" should be filled in.",
   "Failed to get the version of \"{0}\"": "Failed to get the version of \"{0}\"",
   "Env is not initialized. Do you want to initialize the virtual environment?": "Env is not initialized. Do you want to initialize the virtual environment?",
+  "\"{0}\" is not a valid RT-Thread source directory": "\"{0}\" is not a valid RT-Thread source directory",
   "You will not be able to download or debug the program": "You will not be able to download or debug the program",
   "Unsupported Debugger Server: {0}": "Unsupported Debugger Server: {0}",
   "You should select the version >= V7.90 of the JLink server, otherwise you will not be able to download elf files": "You should select the version >= V7.90 of the JLink server, otherwise you will not be able to download elf files",
