@@ -1,5 +1,9 @@
 # RT-Thread项目助手 - 更新日志
 
+## 2026-12-30 - v0.3.33
+
+- 新增 支持在界面选择RT-Thread源码的根目录 ([#5](https://github.com/jswyll/jswyll-vscode-rtthread/issues/5))
+
 ## 2025-10-09 - v0.3.32
 
 - 修复 未安装Pylance扩展时导入Env工程失败的问题

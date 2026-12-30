@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { load } from 'cheerio';
-import { basename, extname, join, relative } from 'path';
+import { basename, dirname, extname, join, relative } from 'path';
 import { Logger } from '../base/logger';
 import { ExtensionToWebviewDatas, WebviewToExtensionData } from '../../common/types/type';
 import {
@@ -1035,11 +1035,68 @@ async function getRttVersion(uri: vscode.Uri): Promise<AppVersion | undefined> {
 }
 
 /**
- * 自动查找RT-Thread源码的根目录。
+ * 将RT-Thread源码目录解析为Uri。
+ *
+ * 支持绝对路径以及{@link parsePath}支持的路径变量；相对路径相对于工作区文件夹。
+ *
+ * @param wsFolder 工作区文件夹
+ * @param rttDir RT-Thread源码目录
+ */
+function resolveRttDirUri(wsFolder: vscode.Uri, rttDir: string) {
+  const parsedRttDir = parsePath(rttDir.trim());
+  return vscode.Uri.file(isAbsolutePath(parsedRttDir) ? parsedRttDir : join(wsFolder.fsPath, parsedRttDir));
+}
+
+/**
+ * 在工作区文件夹中递归查找RT-Thread源码的根目录。
+ *
+ * 按目录深度、目录名是否为`rt-thread`、路径字典序排序后，取第一个有效的根目录。
  *
  * @param wsFolder 工作区文件夹
  */
-async function findRttRoot(wsFolder: vscode.Uri) {
+async function findRttRootInWorkspace(wsFolder: vscode.Uri) {
+  const rtdefUris = await vscode.workspace.findFiles(new vscode.RelativePattern(wsFolder, '**/include/rtdef.h'));
+  const rttRootUris = rtdefUris.map((uri) => vscode.Uri.file(dirname(dirname(uri.fsPath))));
+  rttRootUris.sort((a, b) => {
+    const depthA = relative(wsFolder.fsPath, a.fsPath).split(/[\\/]/).length;
+    const depthB = relative(wsFolder.fsPath, b.fsPath).split(/[\\/]/).length;
+    if (depthA !== depthB) {
+      return depthA - depthB;
+    }
+    const isRttDirA = basename(a.fsPath).toLowerCase() === 'rt-thread';
+    const isRttDirB = basename(b.fsPath).toLowerCase() === 'rt-thread';
+    if (isRttDirA !== isRttDirB) {
+      return isRttDirA ? -1 : 1;
+    }
+    return a.fsPath.localeCompare(b.fsPath);
+  });
+
+  for (const uri of rttRootUris) {
+    if (await getRttVersion(uri)) {
+      return uri;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * 自动查找RT-Thread源码的根目录。
+ *
+ * 查找顺序：配置的目录、工作区下的`rt-thread`、工作区文件夹及其祖先目录、工作区子目录。
+ *
+ * @param wsFolder 工作区文件夹
+ * @param configuredRttDir 配置的RT-Thread源码目录，优先于自动查找
+ */
+async function findRttRoot(wsFolder: vscode.Uri, configuredRttDir?: string) {
+  configuredRttDir = configuredRttDir?.trim();
+  if (configuredRttDir) {
+    const rttDirUri = resolveRttDirUri(wsFolder, configuredRttDir);
+    if (await getRttVersion(rttDirUri)) {
+      return rttDirUri;
+    }
+  }
+
   let currentUri = vscode.Uri.joinPath(wsFolder, 'rt-thread');
   if (await getRttVersion(currentUri)) {
     return currentUri;
@@ -1058,7 +1115,7 @@ async function findRttRoot(wsFolder: vscode.Uri) {
     currentUri = parentUri;
   }
 
-  return undefined;
+  return await findRttRootInWorkspace(wsFolder);
 }
 
 /**
@@ -1097,7 +1154,7 @@ async function startGenerate(params: GenerateParamsInternal) {
   }
 
   if (settings.projectType === 'Env') {
-    const rttDirUri = await findRttRoot(params.wsFolder);
+    const rttDirUri = await findRttRoot(params.wsFolder, settings.rttDir);
     assertParam(rttDirUri, vscode.l10n.t('The path "{0}" does not exists', [vscode.l10n.t('RT-Thread Source')]));
     settings.rttDir = toUnixPath(relative(wsFolder.fsPath, rttDirUri.fsPath));
     if (vscode.extensions.getExtension('ms-python.vscode-pylance')) {
@@ -1289,6 +1346,12 @@ async function handleWebviewMessage(wsFolder: vscode.Uri, msg: WebviewToExtensio
       const rttStudioInstallPath = 'D:/RT-ThreadStudio';
       if (!lastGenerateConfig.studioInstallPath && (await existsAsync(rttStudioInstallPath))) {
         lastGenerateConfig.studioInstallPath = toUnixPath(rttStudioInstallPath);
+      }
+      if (lastGenerateConfig.projectType === 'Env') {
+        const rttDirUri = await findRttRoot(wsFolder, lastGenerateConfig.rttDir);
+        if (rttDirUri) {
+          lastGenerateConfig.rttDir = toUnixPath(relative(wsFolder.fsPath, rttDirUri.fsPath));
+        }
       }
 
       postMessageToWebview({
@@ -1670,6 +1733,35 @@ async function handleWebviewMessage(wsFolder: vscode.Uri, msg: WebviewToExtensio
             }
           }
         }
+      });
+      break;
+    }
+
+    case 'validateRttDir': {
+      const { path } = msg.params;
+      withFormitemValidate(msg, async () => {
+        if (!path.trim()) {
+          return true;
+        }
+        const rttDirUri = resolveRttDirUri(wsFolder, path);
+        assertParam(await existsAsync(rttDirUri), vscode.l10n.t('The path "{0}" does not exists', [path]));
+        assertParam(
+          await getRttVersion(rttDirUri),
+          vscode.l10n.t('"{0}" is not a valid RT-Thread source directory', [path]),
+        );
+        return true;
+      });
+      break;
+    }
+
+    case 'detectRttDir': {
+      const { path } = msg.params;
+      const rttDirUri = await findRttRoot(wsFolder, path);
+      postMessageToWebview({
+        command: msg.command,
+        params: {
+          rttDir: rttDirUri ? toUnixPath(relative(wsFolder.fsPath, rttDirUri.fsPath)) : undefined,
+        },
       });
       break;
     }

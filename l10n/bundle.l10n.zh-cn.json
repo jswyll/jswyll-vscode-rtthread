@@ -39,6 +39,7 @@
   "\"make\" is not in the environment variable; the \"Make Tool Path\" should be filled in.": "\"make\"不在环境变量中，应填写\"Make工具路径\"。",
   "Failed to get the version of \"{0}\"": "获取\"{0}\"的版本失败",
   "Env is not initialized. Do you want to initialize the virtual environment?": "Env未初始化，现在初始化虚拟环境？",
+  "\"{0}\" is not a valid RT-Thread source directory": "\"{0}\"不是有效的RT-Thread源码目录",
   "You will not be able to download or debug the program": "你将不能下载或调试程序",
   "Unsupported Debugger Server: {0}": "不支持的调试服务器: {0}",
   "You should select the version >= V7.90 of the JLink server, otherwise you will not be able to download elf files": "应选择版本 >= V7.90的JLink服务器，否则将不能识别elf文件",
