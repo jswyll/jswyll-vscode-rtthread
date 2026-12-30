@@ -1038,8 +1038,18 @@ async function getRttVersion(uri: vscode.Uri): Promise<AppVersion | undefined> {
  * 自动查找RT-Thread源码的根目录。
  *
  * @param wsFolder 工作区文件夹
+ * @param configuredRttDir 配置的RT-Thread源码目录，优先于自动查找
  */
-async function findRttRoot(wsFolder: vscode.Uri) {
+async function findRttRoot(wsFolder: vscode.Uri, configuredRttDir?: string) {
+  configuredRttDir = configuredRttDir?.trim();
+  if (configuredRttDir) {
+    const rttDir = parsePath(configuredRttDir);
+    const rttDirUri = vscode.Uri.file(isAbsolutePath(rttDir) ? rttDir : join(wsFolder.fsPath, rttDir));
+    if (await getRttVersion(rttDirUri)) {
+      return rttDirUri;
+    }
+  }
+
   let currentUri = vscode.Uri.joinPath(wsFolder, 'rt-thread');
   if (await getRttVersion(currentUri)) {
     return currentUri;
@@ -1097,7 +1107,7 @@ async function startGenerate(params: GenerateParamsInternal) {
   }
 
   if (settings.projectType === 'Env') {
-    const rttDirUri = await findRttRoot(params.wsFolder);
+    const rttDirUri = await findRttRoot(params.wsFolder, settings.rttDir);
     assertParam(rttDirUri, vscode.l10n.t('The path "{0}" does not exists', [vscode.l10n.t('RT-Thread Source')]));
     settings.rttDir = toUnixPath(relative(wsFolder.fsPath, rttDirUri.fsPath));
     if (vscode.extensions.getExtension('ms-python.vscode-pylance')) {
