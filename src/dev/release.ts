@@ -26,7 +26,7 @@ if (require.main === module) {
     checkChangelog();
     execSync('git add .');
     execSync(`git commit -m "release v${v.toString()}"`);
-    execSync(`git flow release finish --showcommands -S v${v.toString()}`);
+    execSync(`git flow release finish --showcommands v${v.toString()}`);
     execSync('git push --tags github main:main');
     logger.info('release finish.');
   }
